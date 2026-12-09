@@ -31,7 +31,7 @@ final class Prefs {
     }
 
     static String getLastLog(Context c) {
-        return sp(c).getString("last_log", "ещё не запускалось");
+        return sp(c).getString("last_log", "No activations yet");
     }
 
     static void setLastLog(Context c, String s) {

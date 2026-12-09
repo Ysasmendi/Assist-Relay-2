@@ -17,10 +17,10 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Невидимая Activity. Ловит ACTION_VOICE_COMMAND (его шлёт LibrePods), сразу закрывается,
- * чтобы не стоять поверх экрана, и в фоновом потоке: играет сигнал и выполняет
- * `cmd voiceinteraction show` через root, с повтором при ошибке.
- * Если root недоступен или все попытки не удались: ACTION_ASSIST, затем выбранное приложение.
+ * Receives ACTION_VOICE_COMMAND from LibrePods and closes its window immediately.
+ * A worker thread plays the chime and runs
+ * `cmd voiceinteraction show` with root, retrying on failure.
+ * If the commands fail, try ACTION_ASSIST and then the fallback app.
  */
 public class RelayActivity extends Activity {
 
@@ -43,7 +43,7 @@ public class RelayActivity extends Activity {
     }
 
     private static void work(final Context app) {
-        // Сигнал активации: тишина (будит Bluetooth) + два тона
+        // Let Bluetooth wake up before playing the two tones.
         if (Prefs.getChime(app)) {
             int lead = Prefs.getLead(app);
             ChimePlayer.play(lead);
@@ -59,16 +59,16 @@ public class RelayActivity extends Activity {
             sleep(250);
         }
 
-        // Вторая команда подряд через 400 мс
+        // Send a follow-up command after 400 ms.
         sleep(SECOND_COMMAND_DELAY_MS);
         Result r2 = runAsRoot(COMMAND);
 
         String stamp = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
-        Prefs.setLastLog(app, stamp + " | код " + r.exit + " | попыток " + used
+        Prefs.setLastLog(app, stamp + " | exit code " + r.exit + " | attempts " + used
                 + (r.out.isEmpty() ? "" : " | " + r.out)
-                + " | 2-я: код " + r2.exit);
+                + " | second exit code " + r2.exit);
 
-        // Запасной запуск только если не сработала ни одна из двух команд
+        // Use the fallback only if both command results indicate failure.
         if (r.exit != 0 && r2.exit != 0) {
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override
@@ -89,14 +89,14 @@ public class RelayActivity extends Activity {
         }
     }
 
-    /** Выполняет команду через su, ждёт максимум 5 секунд. */
+    /** Run the command via su with a five-second timeout. */
     private static Result runAsRoot(String cmd) {
         Process p = null;
         try {
             p = new ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start();
             if (!p.waitFor(5, TimeUnit.SECONDS)) {
                 p.destroy();
-                return new Result(-2, "таймаут");
+                return new Result(-2, "timed out");
             }
             StringBuilder sb = new StringBuilder();
             BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()));
@@ -116,24 +116,24 @@ public class RelayActivity extends Activity {
         try {
             Thread.sleep(ms);
         } catch (InterruptedException ignored) {
-            // продолжаем без паузы
+            // Continue without waiting.
         }
     }
 
     private static void fallback(Context app) {
-        // ACTION_ASSIST у нас в манифесте не зарегистрирован, поэтому его обработает система
+        // Android resolves ACTION_ASSIST because the relay does not register for it.
         try {
             app.startActivity(new Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return;
         } catch (ActivityNotFoundException | SecurityException ignored) {
-            // идём дальше
+            // Try opening the selected app.
         }
         Intent launch = app.getPackageManager().getLaunchIntentForPackage(Prefs.getTarget(app));
         if (launch != null) {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             app.startActivity(launch);
         } else {
-            Toast.makeText(app, "Root недоступен и приложение не найдено", Toast.LENGTH_LONG).show();
+            Toast.makeText(app, "Could not open the assistant or find the fallback app.", Toast.LENGTH_LONG).show();
         }
     }
 }

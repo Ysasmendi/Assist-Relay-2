@@ -29,10 +29,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Главный экран: тёмный интерфейс с карточками. */
+/** Main settings screen. */
 public class MainActivity extends Activity {
 
-    // Палитра
+    // Colors
     private static final int BG = 0xFF0B0B0D;
     private static final int CARD = 0xFF1C1D21;
     private static final int INNER = 0xFF2A2C31;
@@ -68,15 +68,15 @@ public class MainActivity extends Activity {
         scroll.addView(page, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Заголовок
+        // Header
         TextView title = text("Assist Relay 2", 20, WHITE, true);
         title.setGravity(Gravity.CENTER);
         page.addView(title, lp(0));
-        TextView subtitle = text("Ассистент и сигнал активации", 15, MUTED, false);
+        TextView subtitle = text("Assistant and activation chime", 15, MUTED, false);
         subtitle.setGravity(Gravity.CENTER);
         page.addView(subtitle, lp(2));
 
-        // Главная карточка
+        // Main card
         LinearLayout main = card(CARD, 28, 20);
         page.addView(main, lp(20));
 
@@ -87,13 +87,13 @@ public class MainActivity extends Activity {
         LinearLayout valueCol = new LinearLayout(this);
         valueCol.setOrientation(LinearLayout.VERTICAL);
         leadValue = text("", 38, WHITE, true);
-        leadLabel = text("тишина перед сигналом", 14, MUTED, false);
+        leadLabel = text("delay before chime", 14, MUTED, false);
         valueCol.addView(leadValue);
         valueCol.addView(leadLabel);
         topRow.addView(valueCol, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView test = text("ПРОВЕРИТЬ", 14, WHITE, true);
+        TextView test = text("TEST", 14, WHITE, true);
         test.setLetterSpacing(0.06f);
         test.setGravity(Gravity.CENTER);
         test.setPadding(dp(22), dp(14), dp(22), dp(14));
@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         topRow.addView(test);
         main.addView(topRow);
 
-        // Плашка про root
+        // Root access notice
         LinearLayout info = card(INNER, 20, 16);
         LinearLayout infoRow = new LinearLayout(this);
         infoRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -116,22 +116,22 @@ public class MainActivity extends Activity {
         icon.setGravity(Gravity.CENTER);
         icon.setBackground(bg(ORANGE, 8));
         infoRow.addView(icon, new LinearLayout.LayoutParams(dp(28), dp(28)));
-        TextView infoTitle = text("Нужен root", 20, WHITE, true);
+        TextView infoTitle = text("Root access", 20, WHITE, true);
         LinearLayout.LayoutParams itp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         itp.leftMargin = dp(12);
         infoRow.addView(infoTitle, itp);
         info.addView(infoRow);
-        info.addView(text("Команда cmd voiceinteraction show выполняется через su. "
-                + "Без root включится запасной запуск ассистента.", 16, MUTED, false), lp(8));
+        info.addView(text("The relay uses root to open the system voice assistant. "
+                + "Without root, it tries the fallback methods below.", 16, MUTED, false), lp(8));
         main.addView(info, lp(16));
 
-        // Две карточки в ряд: последний запуск и сигнал
+        // Last activation and chime settings
         LinearLayout pair = new LinearLayout(this);
         pair.setOrientation(LinearLayout.HORIZONTAL);
 
         LinearLayout logCard = card(INNER, 20, 16);
-        logCard.addView(text("Последний запуск", 17, WHITE, true));
+        logCard.addView(text("Last activation", 17, WHITE, true));
         logText = text("", 13, MUTED, false);
         logCard.addView(logText, lp(6));
         statusBar = new View(this);
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         pair.addView(logCard, lcp);
 
         LinearLayout chimeCard = card(INNER, 20, 16);
-        chimeCard.addView(text("Сигнал", 17, WHITE, true));
+        chimeCard.addView(text("Chime", 17, WHITE, true));
         chimeState = text("", 14, MUTED, false);
         chimeCard.addView(chimeState, lp(6));
         Switch sw = new Switch(this);
@@ -165,15 +165,15 @@ public class MainActivity extends Activity {
         pair.addView(chimeCard, ccp);
         main.addView(pair, lp(12));
 
-        // Карточка: настройка тишины
+        // Chime delay
         LinearLayout delayCard = card(CARD, 28, 20);
         page.addView(delayCard, lp(12));
-        TextView delayTitle = text("СИГНАЛ АКТИВАЦИИ", 20, WHITE, true);
+        TextView delayTitle = text("ACTIVATION CHIME", 20, WHITE, true);
         delayCard.addView(delayTitle);
 
         LinearLayout delayInner = card(INNER, 20, 16);
-        TextView delayHint = text("Тишина перед сигналом будит Bluetooth-канал. "
-                + "Если сигнал слышен из динамика, увеличьте значение.", 15, MUTED, false);
+        TextView delayHint = text("A short delay gives Bluetooth time to wake up. "
+                + "Increase the delay if the chime plays through your phone speaker.", 15, MUTED, false);
         delayInner.addView(delayHint);
         SeekBar seek = new SeekBar(this);
         seek.setMax(2000 / LEAD_STEP);
@@ -199,15 +199,15 @@ public class MainActivity extends Activity {
         delayInner.addView(seek, lp(12));
         delayCard.addView(delayInner, lp(14));
 
-        // Карточка: запасной запуск
+        // Fallback app
         LinearLayout fbCard = card(CARD, 28, 20);
         page.addView(fbCard, lp(12));
-        fbCard.addView(text("ЗАПАСНОЙ ЗАПУСК", 20, WHITE, true));
+        fbCard.addView(text("FALLBACK APP", 20, WHITE, true));
         LinearLayout fbInner = card(INNER, 20, 16);
-        fbInner.addView(text("Откроется, если root недоступен", 15, MUTED, false));
+        fbInner.addView(text("Opens if the relay cannot launch the system assistant.", 15, MUTED, false));
         fallbackValue = text("", 18, WHITE, true);
         fbInner.addView(fallbackValue, lp(6));
-        fbInner.addView(text("Выбрать приложение  →", 15, BLUE, true), lp(10));
+        fbInner.addView(text("Choose app  →", 15, BLUE, true), lp(10));
         fbInner.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -216,7 +216,7 @@ public class MainActivity extends Activity {
         });
         fbCard.addView(fbInner, lp(14));
 
-        // Чипы
+        // Settings shortcuts
         HorizontalScrollView chipScroll = new HorizontalScrollView(this);
         chipScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = new LinearLayout(this);
@@ -237,14 +237,14 @@ public class MainActivity extends Activity {
         });
         chips.addView(micChip);
 
-        TextView assistChip = chip("Ассистент по умолчанию");
+        TextView assistChip = chip("Default assistant");
         assistChip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try {
                     startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));
                 } catch (ActivityNotFoundException ignored) {
-                    // на этом устройстве экрана нет
+                    // This device does not offer that settings screen.
                 }
             }
         });
@@ -254,7 +254,7 @@ public class MainActivity extends Activity {
         chips.addView(assistChip, acp);
         page.addView(chipScroll, lp(16));
 
-        // Android 15 (targetSdk 35): окно рисуется под системными панелями, добавляем отступы
+        // Android 15 (targetSdk 35): apply insets when drawing behind the system bars
         scroll.setOnApplyWindowInsetsListener((v, insets) -> {
             v.setPadding(insets.getSystemWindowInsetLeft(),
                     insets.getSystemWindowInsetTop(),
@@ -265,7 +265,7 @@ public class MainActivity extends Activity {
 
         setContentView(scroll);
 
-        // Разрешение на микрофон: запрашиваем при открытии, если ещё не выдано
+        // Request microphone permission on startup if needed.
         if (!hasMic()) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
         }
@@ -289,23 +289,23 @@ public class MainActivity extends Activity {
     }
 
     private void refresh() {
-        leadValue.setText(Prefs.getLead(this) + " мс");
+        leadValue.setText(Prefs.getLead(this) + " ms");
 
-        chimeState.setText(Prefs.getChime(this) ? "Включён" : "Выключен");
+        chimeState.setText(Prefs.getChime(this) ? "On" : "Off");
 
         String log = Prefs.getLastLog(this);
         logText.setText(log);
         int color = BAR_OFF;
-        if (log.contains("код 0")) {
+        if (log.contains("exit code 0")) {
             color = GREEN;
-        } else if (log.contains("код")) {
+        } else if (log.contains("exit code")) {
             color = RED;
         }
         statusBar.setBackground(bg(color, 3));
 
         fallbackValue.setText(appLabel(Prefs.getTarget(this)));
 
-        micChip.setText(hasMic() ? "Микрофон: разрешён" : "Микрофон: нажмите, чтобы разрешить");
+        micChip.setText(hasMic() ? "Microphone allowed" : "Allow microphone access");
     }
 
     private String appLabel(String pkg) {
@@ -313,7 +313,7 @@ public class MainActivity extends Activity {
             PackageManager pm = getPackageManager();
             return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
         } catch (PackageManager.NameNotFoundException e) {
-            return pkg + " (не установлено)";
+            return pkg + " (not installed)";
         }
     }
 
@@ -335,7 +335,7 @@ public class MainActivity extends Activity {
             labels[i] = rows.get(i)[0];
         }
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle("Запасной запуск")
+                .setTitle("Choose fallback app")
                 .setItems(labels, (d, which) -> {
                     Prefs.setTarget(MainActivity.this, rows.get(which)[1]);
                     refresh();
@@ -343,7 +343,7 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    // ---------- помощники оформления ----------
+    // ---------- UI helpers ----------
 
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);

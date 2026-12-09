@@ -17,7 +17,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // Подпись debug-ключом, чтобы APK из CI можно было сразу установить
+            // Sign with the debug key so the CI artifact can be installed.
             signingConfig signingConfigs.debug
         }
     }

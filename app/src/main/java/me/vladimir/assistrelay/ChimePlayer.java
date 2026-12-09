@@ -5,9 +5,9 @@ import android.media.AudioFormat;
 import android.media.AudioTrack;
 
 /**
- * Проигрывает короткий сигнал активации через текущий аудиовыход (наушники).
- * Перед сигналом идёт тишина (leadMs): за это время Bluetooth-канал просыпается,
- * и сигнал не уходит в динамик.
+ * Plays a short activation chime on the current audio output.
+ * Leading silence gives the Bluetooth link time to wake up
+ * so the chime can play through the headphones.
  */
 final class ChimePlayer {
 
@@ -15,7 +15,7 @@ final class ChimePlayer {
 
     private ChimePlayer() {}
 
-    /** Запускает воспроизведение в отдельном потоке и сразу возвращается. */
+    /** Start playback on a separate thread. */
     static void play(final int leadMs) {
         new Thread(new Runnable() {
             @Override
@@ -40,13 +40,13 @@ final class ChimePlayer {
                     track.play();
                     Thread.sleep(pcm.length * 1000L / RATE + 100);
                 } catch (Exception ignored) {
-                    // сигнал необязателен: при ошибке просто молчим
+                    // The chime is optional. Continue if playback fails.
                 } finally {
                     if (track != null) {
                         try {
                             track.stop();
                         } catch (Exception ignored) {
-                            // уже остановлен
+                            // Playback has already stopped.
                         }
                         track.release();
                     }
@@ -55,7 +55,7 @@ final class ChimePlayer {
         }).start();
     }
 
-    /** Тишина leadMs, затем два коротких тона вверх, затем 150 мс тишины. */
+    /** Leading silence, two ascending tones and 150 ms of trailing silence. */
     private static short[] build(int leadMs) {
         int lead = RATE * Math.max(0, leadMs) / 1000;
         int t1 = RATE * 90 / 1000;
@@ -69,7 +69,7 @@ final class ChimePlayer {
 
     private static void addTone(short[] out, int start, int len, double freq) {
         for (int i = 0; i < len; i++) {
-            // плавное нарастание и затухание, чтобы не щёлкало
+            // Fade in and out to avoid clicks.
             double env = Math.min(1.0, Math.min(i, len - i) / (RATE * 0.01));
             double v = Math.sin(2 * Math.PI * freq * i / RATE) * 0.35 * env;
             out[start + i] = (short) (v * Short.MAX_VALUE);

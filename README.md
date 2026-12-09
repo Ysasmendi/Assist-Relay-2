@@ -1,77 +1,29 @@
-# 🎧 Assist Relay 2
+# Assist Relay 2
 
-<img width="720" height="1603" alt="assist_relay_720" src="https://github.com/user-attachments/assets/15d7189e-fb37-4bb5-bab7-3ad104bc3ebe" />
+Assist Relay 2 opens a voice assistant when you press and hold a Bluetooth headset control. It was written for LibrePods users whose headset gesture opens Android’s assistant settings or offers a different list of apps from the phone’s assistant button. [Original LibrePods issue](https://github.com/librepods-org/librepods/issues/868)
 
+## Setup
 
+1. Install Assist Relay 2 and select the voice assistant you want in Android’s default assistant settings.
+2. Open Assist Relay 2 and tap **Test**. You can turn the confirmation chime on or off. If it plays through the phone speaker, increase the delay.
+3. In LibrePods, assign **Digital Assistant** to the long press on the AirPod you want to use.
+4. Hold the stem. If Android asks which app should handle the command, select **Assist Relay 2** and try it once. Once you have confirmed it works, you can make that choice permanent.
 
-**Assist Relay 2** — небольшое Android-приложение, которое позволяет запускать сторонних голосовых ассистентов с помощью длительного нажатия на blooetuth наушниках.
+## How it works
 
-Приложение создано как обходное решение проблемы [LibrePods #868](https://github.com/librepods-org/librepods/issues/868), из-за которой вместо запуска выбранного голосового помощника Android может открывать настройки ассистента.
+The relay receives Android’s `ACTION_VOICE_COMMAND` and optionally plays a short chime. It requests root to run `cmd voiceinteraction show`, which asks Android to show the system voice assistant. It retries on failure and sends a follow-up command after 400 ms.
 
-### ✨ Возможности
+If the root commands fail, the relay tries Android’s standard `ACTION_ASSIST` action. If Android cannot launch that action, the relay opens the app selected under **Fallback app**. The initial selection is ChatGPT. Opening an app this way may take you to its home screen.
 
-- 🎧 **Активация через blooetuth наушники** — запуск голосового помощника длительным удержанием элемента управления на наушниках.
-- 🎙️ **Поддержка сторонних ассистентов** — возможность запускать не только ChatGPT, но и другие приложения, поддерживающие соответствующие механизмы Android.
-- 🔊 **Звуковое подтверждение** — воспроизведение сигнала активации в наушниках.
-- ⚡ **Запуск через Root** — использование системной команды Android для вызова голосового интерфейса.
-- 🔄 **Резервные способы запуска** — попытка использовать стандартный Android Intent или открыть выбранное приложение, если основной способ недоступен.
+## Compatibility
 
-### 🔧 Как это работает
+The original author reports testing on a rooted Xiaomi 14 running Xiaomi.eu HyperOS 2.0.211.0. The fallback behavior depends on the phone, Android version and assistant. Operation on a Galaxy S25 Ultra has yet to be verified.
 
-При длительном нажатии на blooetuth наушник приложение отправляет системное событие `ACTION_VOICE_COMMAND`.
+The original setup video demonstrates the gesture with Redmi Buds 8 Lite. [Watch the setup video](https://youtube.com/shorts/gv2lz6SUI5s?feature=share)
 
-На некоторых устройствах этот механизм некорректно работает со сторонними ассистентами.
+<details>
+<summary>Original Russian interface</summary>
 
-**Assist Relay 2** обрабатывает это событие и выполняет следующую последовательность:
+<img width="360" alt="Original Assist Relay 2 settings in Russian" src="https://github.com/user-attachments/assets/15d7189e-fb37-4bb5-bab7-3ad104bc3ebe" />
 
-1. Получает `ACTION_VOICE_COMMAND`.
-2. Воспроизводит звуковой сигнал активации.
-3. Пытается выполнить команду через Root:
-
-   `su -c "cmd voiceinteraction show"`
-
-4. Если Root недоступен или команда завершается ошибкой, пробует запустить ассистента через `ACTION_ASSIST`.
-5. Если предыдущие способы не сработали, пытается открыть выбранное пользователем приложение.
-
-Это позволяет обойти проблему с запуском сторонних голосовых ассистентов.
-
-### 📱 Совместимость
-
-**Проверенная конфигурация:**
-
-| Компонент | Значение |
-|---|---|
-| Устройство | Xiaomi 14 |
-| Прошивка | Xiaomi.eu |
-| Система | HyperOS 2.0.211.0 |
-| Root | Да |
-| Результат | Работает на указанной конфигурации |
-
-**Важно:** приложение протестировано на устройстве с Root-доступом. Работа на других прошивках, смартфонах и версиях Android пока не подтверждена.
-
-### 🚀 Установка и настройка
-
-1. Установите Assist Relay 2.
-2. Предоставьте Root-доступ при необходимости.
-4. Настройте приложение для обработки голосовых команд.
-4. В приложение наушников назначьте действие **Digital Assistant** на длительное нажатие.
-5. Проверьте запуск голосового помощника.
-
-Некоторые действия могут потребовать дополнительных настроек Android или HyperOS.
-
-### 🎬 Видеоинструкция
-
-**[[Здесь видео с настройкой](https://youtube.com/shorts/gv2lz6SUI5s?feature=share)]**
-
-В видео показаны необходимые настройки и пример работы Assist Relay 2 с Redmi Buds 8 Lite.
-
-### ⚠️ Ограничения
-
-- Для основного способа запуска необходим Root-доступ.
-- Резервные способы запуска зависят от поддержки Android и выбранного ассистента.
-- Совместимость с другими устройствами и прошивками не гарантируется.
-- Assist Relay 2 является независимым обходным решением.
-
----
-
-**Связанная проблема:** [librepods-org/librepods#868](https://github.com/librepods-org/librepods/issues/868)
+</details>

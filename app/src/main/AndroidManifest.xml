@@ -3,7 +3,7 @@
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- Нужно, чтобы видеть список установленных приложений (Android 11+) -->
+    <!-- List launchable apps in the fallback app picker on Android 11 and later. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -17,7 +17,7 @@
         android:allowBackup="false"
         android:theme="@style/AppTheme">
 
-        <!-- Экран настроек: выбор приложения-ассистента -->
+        <!-- Settings screen and fallback app picker. -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -27,7 +27,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Невидимый переходник: ловит вызов ассистента и открывает выбранное приложение -->
+        <!-- Handle the headset voice command without keeping a window open. -->
         <activity
             android:name=".RelayActivity"
             android:exported="true"
@@ -35,13 +35,13 @@
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
 
-            <!-- Именно этот интент шлёт LibrePods при долгом нажатии на AirPod -->
+            <!-- LibrePods sends this intent when the user holds the AirPod stem. -->
             <intent-filter android:priority="100">
                 <action android:name="android.intent.action.VOICE_COMMAND" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
-            <!-- ASSIST намеренно не регистрируем: он нужен как запасной путь к системному ассистенту -->
+            <!-- Leave ASSIST unregistered so Android can route the fallback to the system assistant. -->
         </activity>
     </application>
 </manifest>
