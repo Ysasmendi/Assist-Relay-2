@@ -30,12 +30,25 @@ final class Prefs {
         sp(c).edit().putInt("lead_ms", ms).apply();
     }
 
+    static boolean getUseRoot(Context c) {
+        return sp(c).getBoolean("use_root", false);
+    }
+
+    static void setUseRoot(Context c, boolean enabled) {
+        sp(c).edit().putBoolean("use_root", enabled).apply();
+    }
+
     static String getLastLog(Context c) {
         return sp(c).getString("last_log", "No activations yet");
     }
 
-    static void setLastLog(Context c, String s) {
-        sp(c).edit().putString("last_log", s).apply();
+    static Boolean lastRequestAccepted(Context c) {
+        SharedPreferences prefs = sp(c);
+        return prefs.contains("last_accepted") ? prefs.getBoolean("last_accepted", false) : null;
+    }
+
+    static void setLastResult(Context c, String message, boolean accepted) {
+        sp(c).edit().putString("last_log", message).putBoolean("last_accepted", accepted).apply();
     }
 
     static String getTarget(Context c) {

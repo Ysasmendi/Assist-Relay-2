@@ -1,6 +1,5 @@
 package me.vladimir.assistrelay;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -11,14 +10,12 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -41,7 +38,6 @@ public class MainActivity extends Activity {
     private static final int RED = 0xFFEE2E3B;
     private static final int BLUE = 0xFF4A90FF;
     private static final int GREEN = 0xFF5FD3BE;
-    private static final int ORANGE = 0xFFEE6A3B;
     private static final int BAR_OFF = 0xFF4A4C52;
 
     private static final int LEAD_STEP = 50;
@@ -51,7 +47,6 @@ public class MainActivity extends Activity {
     private TextView logText;
     private TextView chimeState;
     private TextView fallbackValue;
-    private TextView micChip;
     private View statusBar;
 
     @Override
@@ -107,23 +102,16 @@ public class MainActivity extends Activity {
         topRow.addView(test);
         main.addView(topRow);
 
-        // Root access notice
         LinearLayout info = card(INNER, 20, 16);
-        LinearLayout infoRow = new LinearLayout(this);
-        infoRow.setOrientation(LinearLayout.HORIZONTAL);
-        infoRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView icon = text("!", 18, WHITE, true);
-        icon.setGravity(Gravity.CENTER);
-        icon.setBackground(bg(ORANGE, 8));
-        infoRow.addView(icon, new LinearLayout.LayoutParams(dp(28), dp(28)));
-        TextView infoTitle = text("Root access", 20, WHITE, true);
-        LinearLayout.LayoutParams itp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        itp.leftMargin = dp(12);
-        infoRow.addView(infoTitle, itp);
-        info.addView(infoRow);
-        info.addView(text("The relay uses root to open the system voice assistant. "
-                + "Without root, it tries the fallback methods below.", 16, MUTED, false), lp(8));
+        Switch rootSwitch = new Switch(this);
+        rootSwitch.setText("Use root to open the assistant");
+        rootSwitch.setTextColor(WHITE);
+        rootSwitch.setChecked(Prefs.getUseRoot(this));
+        rootSwitch.setOnCheckedChangeListener((button, checked) ->
+                Prefs.setUseRoot(MainActivity.this, checked));
+        info.addView(rootSwitch);
+        info.addView(text("For rooted phones. If the command fails, Android will try the standard assistant.",
+                15, MUTED, false), lp(8));
         main.addView(info, lp(16));
 
         // Last activation and chime settings
@@ -216,27 +204,6 @@ public class MainActivity extends Activity {
         });
         fbCard.addView(fbInner, lp(14));
 
-        // Settings shortcuts
-        HorizontalScrollView chipScroll = new HorizontalScrollView(this);
-        chipScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout chips = new LinearLayout(this);
-        chips.setOrientation(LinearLayout.HORIZONTAL);
-        chipScroll.addView(chips);
-
-        micChip = chip("");
-        micChip.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (hasMic()) {
-                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:" + getPackageName())));
-                } else {
-                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
-                }
-            }
-        });
-        chips.addView(micChip);
-
         TextView assistChip = chip("Default assistant");
         assistChip.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -248,11 +215,7 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        LinearLayout.LayoutParams acp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        acp.leftMargin = dp(10);
-        chips.addView(assistChip, acp);
-        page.addView(chipScroll, lp(16));
+        page.addView(assistChip, lp(16));
 
         // Android 15 (targetSdk 35): apply insets when drawing behind the system bars
         scroll.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -264,11 +227,6 @@ public class MainActivity extends Activity {
         });
 
         setContentView(scroll);
-
-        // Request microphone permission on startup if needed.
-        if (!hasMic()) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
-        }
     }
 
     @Override
@@ -277,35 +235,18 @@ public class MainActivity extends Activity {
         refresh();
     }
 
-    @Override
-    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
-        super.onRequestPermissionsResult(code, permissions, results);
-        refresh();
-    }
-
-    private boolean hasMic() {
-        return checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED;
-    }
-
     private void refresh() {
         leadValue.setText(Prefs.getLead(this) + " ms");
 
         chimeState.setText(Prefs.getChime(this) ? "On" : "Off");
 
-        String log = Prefs.getLastLog(this);
-        logText.setText(log);
+        logText.setText(Prefs.getLastLog(this));
+        Boolean accepted = Prefs.lastRequestAccepted(this);
         int color = BAR_OFF;
-        if (log.contains("exit code 0")) {
-            color = GREEN;
-        } else if (log.contains("exit code")) {
-            color = RED;
-        }
+        if (accepted != null) color = accepted ? GREEN : RED;
         statusBar.setBackground(bg(color, 3));
 
         fallbackValue.setText(appLabel(Prefs.getTarget(this)));
-
-        micChip.setText(hasMic() ? "Microphone allowed" : "Allow microphone access");
     }
 
     private String appLabel(String pkg) {

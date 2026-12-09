@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-
     <!-- List launchable apps in the fallback app picker on Android 11 and later. -->
     <queries>
         <intent>
@@ -32,7 +30,7 @@
             android:name=".RelayActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:noHistory="true"
+            android:launchMode="singleTop"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
 
             <!-- LibrePods sends this intent when the user holds the AirPod stem. -->

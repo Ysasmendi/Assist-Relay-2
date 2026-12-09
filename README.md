@@ -11,13 +11,15 @@ Assist Relay 2 opens a voice assistant when you press and hold a Bluetooth heads
 
 ## How it works
 
-The relay receives Android’s `ACTION_VOICE_COMMAND` and optionally plays a short chime. It requests root to run `cmd voiceinteraction show`, which asks Android to show the system voice assistant. It retries on failure and sends a follow-up command after 400 ms.
+The relay receives Android’s `ACTION_VOICE_COMMAND` and asks Android to open the system assistant using `ACTION_ASSIST`. It keeps its activity in the foreground until it sends that request. The optional chime plays independently. Its delay only affects when you hear it.
 
-If the root commands fail, the relay tries Android’s standard `ACTION_ASSIST` action. If Android cannot launch that action, the relay opens the app selected under **Fallback app**. The initial selection is ChatGPT. Opening an app this way may take you to its home screen.
+If Android cannot handle the assistant request, the relay tries the app under **Fallback app** (initially ChatGPT). Opening an app this way may take you to its home screen. **Last activation** records which request Android accepted or whether both failed. The relay does not need microphone permission.
 
 ## Compatibility
 
-The original author reports testing on a rooted Xiaomi 14 running Xiaomi.eu HyperOS 2.0.211.0. The fallback behavior depends on the phone, Android version and assistant. Operation on a Galaxy S25 Ultra has yet to be verified.
+**Use root to open the assistant** is off by default. On a rooted phone, enabling this option sends `cmd voiceinteraction show` once per activation. The relay tries the standard Android route if the command fails or times out.
+
+The original author tested the earlier root-based implementation on a Xiaomi 14 running Xiaomi.eu HyperOS 2.0.211.0. Results on other phones depend on the Android version and the assistant. The Galaxy S25 Ultra has yet to be verified on hardware.
 
 The original setup video demonstrates the gesture with Redmi Buds 8 Lite. [Watch the setup video](https://youtube.com/shorts/gv2lz6SUI5s?feature=share)
 
